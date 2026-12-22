@@ -288,6 +288,115 @@
         <strong>3-D SIMBA UNIVERSE</strong>
         <span>Earth to the observable universe. Drag, zoom and get irresponsibly far from home.</span>
       </a>
+<!-- BATTLESHIP LAUNCH PANEL: paste this whole block into index.html -->
+<section id="eo-battleship-launch" data-demo="">
+  <style>
+    #eo-battleship-launch {
+      box-sizing:border-box; max-width:760px; margin:24px auto;
+      padding:26px 18px; border:1px solid #666; border-radius:12px;
+      background:#303030; color:#f4f1ec; text-align:center;
+      font-family:system-ui,sans-serif;
+    }
+    #eo-battleship-launch .eo-kicker {
+      color:#ffb547; font-size:12px; letter-spacing:2px;
+      font-weight:700;
+    }
+    #eo-battleship-launch h2 {
+      margin:12px 0; color:#f4f1ec; font-size:clamp(24px,5vw,36px);
+      line-height:1.1; letter-spacing:.5px;
+    }
+    #eo-battleship-launch canvas {
+      display:block; width:100%; height:78px; margin:16px auto;
+    }
+    #eo-battleship-launch p { margin:10px 0; line-height:1.5; }
+    #eo-battleship-launch .eo-tagline {color:#ffb547;font-weight:600;}
+    #eo-battleship-launch a.eo-enter {
+      display:block; max-width:420px; margin:20px auto 0;
+      padding:14px; border-radius:7px; background:#ffb547;
+      color:#252525; font-weight:800; text-decoration:none;
+    }
+    #eo-battleship-launch audio {width:100%;max-width:420px; margin:10px auto;}
+    #eo-battleship-launch audio[hidden] {display:none!important;}
+  </style>
+
+  <div class="eo-kicker">ESTABLISHED ØDØUR PRESENTS</div>
+  <h2>DAVID DICKINSON'S BATTLESHIP</h2>
+  <canvas width="640" height="120" aria-hidden="true"></canvas>
+  <p>An electronic music studio with twelve integrated music-making tools.</p>
+  <p class="eo-tagline">No subscriptions. No advertisements. No nonsense.</p>
+
+  <audio controls preload="none" hidden></audio>
+
+  <a class="eo-enter" href="synth.html">
+    ENTER THE BATTLESHIP
+  </a>
+
+  <script>
+    (() => {
+      const box = document.getElementById('eo-battleship-launch');
+      const canvas = box.querySelector('canvas');
+      const g = canvas.getContext('2d');
+      const audio = box.querySelector('audio');
+      let ctx, analyser, samples, frame = 0;
+
+      function draw(data) {
+        g.clearRect(0, 0, 640, 120);
+        g.strokeStyle = '#ffb547';
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let x = 0; x < 640; x++) {
+          const y = data
+            ? 60 + ((data[Math.floor(x * data.length / 640)] - 128) / 128) * 55
+            : 60 + Math.sin(x * .15) * Math.sin(x * .032)
+                 * Math.cos(x * .007) * 51;
+          x ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+      function animate() {
+        if (audio.paused || audio.ended || !analyser) return;
+        analyser.getByteTimeDomainData(samples);
+        draw(samples);
+        frame = requestAnimationFrame(animate);
+      }
+      draw();
+
+      // Optional: set data-demo above to the filename of your own WAV.
+      if (box.dataset.demo.trim()) {
+        audio.src = box.dataset.demo;
+        audio.hidden = false;
+        audio.addEventListener('play', async () => {
+          try {
+            if (!ctx) {
+              ctx = new (window.AudioContext || window.webkitAudioContext)();
+              analyser = ctx.createAnalyser();
+              analyser.fftSize = 2048;
+              samples = new Uint8Array(analyser.fftSize);
+              ctx.createMediaElementSource(audio).connect(analyser);
+              analyser.connect(ctx.destination);
+            }
+            await ctx.resume();
+            cancelAnimationFrame(frame);
+            animate();
+          } catch (e) { console.warn('Waveform unavailable', e); }
+        });
+        ['pause', 'ended'].forEach(event => {
+          audio.addEventListener(event, () => {
+            cancelAnimationFrame(frame);
+            draw();
+          });
+        });
+        audio.addEventListener('error', () => {
+          audio.hidden = true;
+          cancelAnimationFrame(frame);
+          draw();
+        });
+      }
+    })();
+  </script>
+</section>
+<!-- END BATTLESHIP LAUNCH PANEL -->
+
       <a class="card orange" href="dickies_index.html">
         <strong>DICKINSON'S</strong>
         <span>The mariner-style Sun and Moon clock that refused to remain a clock.</span>
