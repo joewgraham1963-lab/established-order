@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dickinson's MK1 — Seasonal Edition</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Futura, "Century Gothic", Arial, sans-serif;
+      font-size: 48px;
+      background: radial-gradient(
+  circle at center,
+  #666666 0%,
+  #5c5c5c 30%,
+  #444444 70%
+);
+      transition: background-color 20s ease;
+      color: #111;
+    }
+#face {
+    width: 250px;
+    height: 250px;
+    border: 4px solid black;
+    border-radius: 50%;
+    margin: 0 auto 40px auto;
+    position: relative;
+    background-color: #848482;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    transform-origin: 50% 50%;
+    transition: transform 0.12s linear;
+}
+#facePlate {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-color: rgba(132, 132, 130, 0.72);
+    z-index: 1;
+    transition: background-color 20s ease;
+}
+#pivot {
+    width: 12px;
+    height: 12px;
+    background: black;
+    border: 2px solid #C0C0C0;
+box-sizing: border-box;
+    border-radius: 50%;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+} #secondHand {
+    width: 2px;
+    height: 105px;
+    background: red;
+
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(0deg);
+
+    margin-top: -105px;
+} #minuteHand {
+    width: 5px;
+    height: 90px;
+    background: black;
+
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(0deg);
+
+    margin-top: -90px;
+}#hourHand {
+    width: 7px;
+    height: 65px;
+    background: black;
+
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(0deg);
+
+    margin-top: -65px;
+}.marker {
+    position: absolute;
+    width: 4px;
+    height: 18px;
+    background: black;
+
+    left: 50%;
+    top: 8px;
+
+    transform-origin: 50% 117px;
+    z-index: 2;
+}.m12 { transform: translateX(-50%) rotate(0deg); }
+.m1  { transform: translateX(-50%) rotate(30deg); }
+.m2  { transform: translateX(-50%) rotate(60deg); }
+.m3  { transform: translateX(-50%) rotate(90deg); }
+.m4  { transform: translateX(-50%) rotate(120deg); }
+.m5  { transform: translateX(-50%) rotate(150deg); }
+.m6  { transform: translateX(-50%) rotate(180deg); }
+.m7  { transform: translateX(-50%) rotate(210deg); }
+.m8  { transform: translateX(-50%) rotate(240deg); }
+.m9  { transform: translateX(-50%) rotate(270deg); }
+.m10 { transform: translateX(-50%) rotate(300deg); }
+.m11 { transform: translateX(-50%) rotate(330deg); }#hourHand,
+#minuteHand,
+#secondHand {
+    z-index: 3;
+}
+
+#pivot {
+    z-index: 8;
+}#logo {
+    --compass-text-rotation: 0deg;
+    position: absolute;
+    top: 38px;
+    width: 100%;
+    text-align: center;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: black;
+    z-index: 2;
+    transform: rotate(var(--compass-text-rotation));
+}
+
+#tagline {
+    --compass-text-rotation: 0deg;
+    position: absolute;
+    top: 58px;
+    width: 100%;
+    text-align: center;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #333333;
+    z-index: 2;
+    transform: rotate(var(--compass-text-rotation));
+}
+
+#dayDate {
+  --compass-text-rotation: 0deg;
+  position: absolute;
+  top: 66%;
+  left: 50%;
+  transform: translateX(-50%) rotate(var(--compass-text-rotation));
+  width: auto;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #222;
+  background: #ffffff;
+  border: 1px solid #222;
+  border-radius: 2px;
+  padding: 2px 5px;
+  letter-spacing: 0.5px;
+  z-index: 6;
+}
+#clockContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#moon {
+    width: 32px;
+    height: 32px;
+    background: #111;
+    border: 1px solid black;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    overflow: hidden;
+}
+
+#moonLight {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: white;
+    transform-origin: center;
+}
+
+#sun {
+    width: 32px;
+    height: 32px;
+    background: gold;
+    border: 1px solid black;
+    border-radius: 50%;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    z-index: 9;
+}#northLabel {
+    font-size: 16px;
+    font-weight: bold;
+    color: #111;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+#clock {
+  font-size: 24px;
+  margin-top: 10px;
+  opacity: 0.65;
+  } 
+
+
+#logo, #tagline, #dayDate {
+  transform-origin: 50% 50%;
+}
+
+#compassPanel {
+  margin-top: 8px;
+  text-align: center;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #dddddd;
+}
+#compassButton {
+  font: inherit;
+  font-weight: bold;
+  padding: 5px 9px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background: #848482;
+  color: #111;
+}
+#compassStatus {
+  margin-top: 4px;
+  min-height: 15px;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  #clockContainer {
+    transform: scale(1.28);
+    transform-origin: center;
+  }
+}  
+  
+/* A separate, fixed annual bezel surrounds the original rotating clock. */
+body { height:auto; min-height:100vh; margin:0; box-sizing:border-box; padding:18px 8px; align-items:flex-start; }
+#clockContainer { width:min(100%, 430px); transform:none; }
+#northLabel { color:#eee; margin:0 0 4px; font-size:13px; }
+#annualBezel { position:relative; width:340px; height:340px; max-width:100%; }
+#seasonRing { width:100%; height:100%; position:absolute; inset:0; }
+#face { position:absolute; left:50%; top:50%; margin:0; margin-left:-129px; margin-top:-129px; }
+#clock { margin-top:3px; font-variant-numeric:tabular-nums; }
+#seasonPanel { box-sizing:border-box; width:100%; max-width:340px; color:#eee; font:13px/1.4 Arial,sans-serif; border:1px solid #727272; border-radius:8px; padding:12px; margin-top:12px; background:#383838; }
+.season-title { color:#ffce75; font-size:14px; font-weight:bold; letter-spacing:.06em; }
+.season-stats { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:10px 0; }
+.season-stats div, #seasonEvents div { border-bottom:1px solid #555; padding:5px 0; }
+.season-stats small { display:block; color:#ccc; font-size:11px; }
+.season-stats strong { display:block; font-size:15px; font-variant-numeric:tabular-nums; }
+#seasonEvents div { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+#seasonEvents time { text-align:right; font-variant-numeric:tabular-nums; }
+#seasonEvents .upcoming { color:#ffce75; }
+#nextSeason { font-size:13px; margin:4px 0; }
+#timeControls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:12px; }
+#timeControls button, #jumpUTC { font:13px Arial,sans-serif; color:#fff; background:#555; border:1px solid #888; border-radius:4px; padding:8px; box-sizing:border-box; min-height:38px; }
+#timeControls button.active { background:#eaae53; color:#222; border-color:#ffce75; }
+#jumpUTC { min-width:0; flex:1; }
+#seasonNote { margin-top:8px; color:#bbb; font-size:11px; }
+#modeStatus { color:#ffce75; font-size:12px; margin-top:7px; }
+@media(max-width:355px) { #annualBezel { width:310px; height:310px; } #face { scale:.9; } }
+  </style>
+</head>
+
+<body>
+
+
+<div id="clockContainer">
+
+    <div id="northLabel">N</div>
+
+    
+   <div id="annualBezel"><canvas id="seasonRing" width="680" height="680" aria-label="Annual season dial, March equinox left, June solstice top, September equinox right, December solstice bottom"></canvas>
+   <div id="face">
+    <div id="facePlate"></div> 
+    <div class="marker m12"></div>
+    <div class="marker m1"></div>
+    <div class="marker m2"></div>
+    <div class="marker m3"></div>
+    <div class="marker m4"></div>
+    <div class="marker m5"></div>
+    <div class="marker m6"></div>
+    <div class="marker m7"></div>
+    <div class="marker m8"></div>
+    <div class="marker m9"></div>
+    <div class="marker m10"></div>
+    <div class="marker m11"></div>
+    <div id="logo">DICKINSON'S</div>
+<div id="tagline">Rhyl Deal</div>
+<div id="dayDate"></div>
+
+    <div id="hourHand"></div>
+    <div id="minuteHand"></div>
+    <div id="secondHand"></div>
+   <div id="moon"><div id="moonLight"></div></div>
+<div id="sun"></div>
+    <div id="pivot"></div>
+
+</div></div>
+    <div id="clock"></div>
+
+    <div id="compassPanel">
+      <button id="compassButton" type="button">COMPASS: OFF</button>
+      <div id="compassStatus">Manual north</div>
+    </div>
+    <section id="seasonPanel">
+      <div class="season-title">MK1 · SEASONAL EDITION</div>
+      <div id="nextSeason"></div>
+      <div class="season-stats">
+        <div><small>Daylight · Rhyl</small><strong id="dayLength">—</strong></div>
+        <div><small>Change from yesterday</small><strong id="dayChange">—</strong></div>
+        <div><small>Solar declination</small><strong id="solarDec">—</strong></div>
+        <div><small>Solar longitude</small><strong id="solarLong">—</strong></div>
+        <div><small>Sunrise</small><strong id="riseTime">—</strong></div>
+        <div><small>Sunset</small><strong id="setTime">—</strong></div>
+      </div>
+      <div id="seasonEvents"></div>
+      <div id="timeControls">
+        <button data-rate="-86400">« Days</button><button data-rate="-3600">‹ Hours</button><button data-rate="0">Pause</button><button data-rate="3600">Hours ›</button><button data-rate="86400">Days »</button><button id="liveTime">LIVE</button>
+        <label for="jumpUTC">Jump (UTC)</label><input id="jumpUTC" type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59"><button id="jumpGo">Go</button>
+      </div>
+      <div id="modeStatus"></div>
+      <div id="seasonNote">Clock and event times: Rhyl (GMT/BST). Astronomical estimates; event times approximate to a minute or two. Season bezel is independent of compass north.</div>
+    </section>
+</div>
+<script>
+
+    /* Optional phone-compass support.
+       When enabled, Sun and Moon azimuths are shown relative to the
+       direction the top of the phone is physically pointing.
+       With compass OFF (or no sensor), Dickie behaves exactly as before. */
+    let compassEnabled = false;
+    let compassHeading = 0;
+    let compassHasReading = false;
+
+    const compassButton = document.getElementById("compassButton");
+    const compassStatus = document.getElementById("compassStatus");
+
+    function normaliseCompassDegrees(degrees) {
+      return ((degrees % 360) + 360) % 360;
+    }
+
+    function screenOrientationDegrees() {
+      if (screen.orientation && typeof screen.orientation.angle === "number") {
+        return screen.orientation.angle;
+      }
+      if (typeof window.orientation === "number") return window.orientation;
+      return 0;
+    }
+
+    function handleOrientation(event) {
+      let heading = null;
+
+      // Safari/iPhone supplies a ready-made compass heading.
+      if (typeof event.webkitCompassHeading === "number") {
+        heading = event.webkitCompassHeading;
+      }
+      // Android/Chrome absolute orientation: alpha is rotation around vertical.
+      else if (event.absolute === true && typeof event.alpha === "number") {
+        heading = 360 - event.alpha;
+      }
+      else if (typeof event.alpha === "number") {
+        // Some Android devices omit the absolute flag but still provide alpha.
+        heading = 360 - event.alpha;
+      }
+
+      if (heading === null || !Number.isFinite(heading)) return;
+
+      heading = normaliseCompassDegrees(heading + screenOrientationDegrees());
+
+      // Gentle smoothing stops the display twitching at every tiny sensor wobble.
+      if (!compassHasReading) {
+        compassHeading = heading;
+      } else {
+        let difference = ((heading - compassHeading + 540) % 360) - 180;
+        compassHeading = normaliseCompassDegrees(compassHeading + difference * 0.18);
+      }
+
+      compassHasReading = true;
+
+      if (compassEnabled) {
+        orientClockFace();
+        compassStatus.textContent =
+          "Heading " + Math.round(compassHeading) + "° • 12 points north";
+      }
+    }
+
+    function orientClockFace() {
+      const face = document.getElementById("face");
+      const logo = document.getElementById("logo");
+      const tagline = document.getElementById("tagline");
+      const dayDate = document.getElementById("dayDate");
+
+      if (compassEnabled && compassHasReading) {
+        // Rotate the dial so its 12 o'clock mark points to true north.
+        face.style.transform = "rotate(" + (-compassHeading) + "deg)";
+
+        // Counter-rotate human-readable text so it remains upright on screen.
+        const textRotation = compassHeading + "deg";
+        logo.style.setProperty("--compass-text-rotation", textRotation);
+        tagline.style.setProperty("--compass-text-rotation", textRotation);
+        dayDate.style.setProperty("--compass-text-rotation", textRotation);
+      } else {
+        face.style.transform = "rotate(0deg)";
+        logo.style.setProperty("--compass-text-rotation", "0deg");
+        tagline.style.setProperty("--compass-text-rotation", "0deg");
+        dayDate.style.setProperty("--compass-text-rotation", "0deg");
+      }
+    }
+
+    function startCompassListener() {
+      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.addEventListener("deviceorientation", handleOrientation, true);
+    }
+
+    async function enableCompass() {
+      try {
+        // iOS requires permission from a button tap. Android normally does not.
+        if (
+          typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function"
+        ) {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== "granted") {
+            compassStatus.textContent = "Compass permission not granted";
+            return;
+          }
+        }
+
+        if (typeof DeviceOrientationEvent === "undefined") {
+          compassStatus.textContent = "No compass sensor available • manual north";
+          return;
+        }
+
+        compassEnabled = true;
+        compassHasReading = false;
+        startCompassListener();
+        compassButton.textContent = "COMPASS: ON";
+        compassStatus.textContent = "Move phone in a figure 8 to calibrate";
+      } catch (error) {
+        compassEnabled = false;
+        compassButton.textContent = "COMPASS: OFF";
+        compassStatus.textContent = "Compass unavailable • manual north";
+      }
+    }
+
+    function disableCompass() {
+      compassEnabled = false;
+      compassButton.textContent = "COMPASS: OFF";
+      compassStatus.textContent = "Manual north";
+      orientClockFace();
+    }
+
+    compassButton.addEventListener("click", function () {
+      if (compassEnabled) disableCompass();
+      else enableCompass();
+    });
+
+    function compassCounterRotation() {
+      return (compassEnabled && compassHasReading) ? compassHeading : 0;
+    }
+
+    function displayAzimuth(trueAzimuth) {
+      if (compassEnabled && compassHasReading) {
+        return normaliseCompassDegrees(trueAzimuth - compassHeading);
+      }
+      return trueAzimuth;
+    }
+
+    const latitude = 53.32;
+const longitude = -3.49;
+
+function degreesToRadians(degrees) {
+  return degrees * Math.PI / 180;
+}
+
+function radiansToDegrees(radians) {
+  return radians * 180 / Math.PI;
+}
+
+function normaliseDegrees(degrees) {
+  return ((degrees % 360) + 360) % 360;
+}
+
+function getSolarPosition(date, latitudeDegrees, longitudeDegrees) {
+  const julianDate = date.getTime() / 86400000 + 2440587.5;
+  const julianCentury = (julianDate - 2451545.0) / 36525;
+
+  const geometricMeanLongitude = normaliseDegrees(
+    280.46646 +
+    julianCentury * (36000.76983 + julianCentury * 0.0003032)
+  );
+
+  const geometricMeanAnomaly =
+    357.52911 +
+    julianCentury * (35999.05029 - 0.0001537 * julianCentury);
+
+  const eccentricity =
+    0.016708634 -
+    julianCentury * (0.000042037 + 0.0000001267 * julianCentury);
+
+  const anomalyRadians = degreesToRadians(geometricMeanAnomaly);
+
+  const equationOfCentre =
+    Math.sin(anomalyRadians) *
+      (1.914602 - julianCentury * (0.004817 + 0.000014 * julianCentury)) +
+    Math.sin(2 * anomalyRadians) *
+      (0.019993 - 0.000101 * julianCentury) +
+    Math.sin(3 * anomalyRadians) * 0.000289;
+
+  const trueLongitude = geometricMeanLongitude + equationOfCentre;
+
+  const omega = 125.04 - 1934.136 * julianCentury;
+  const apparentLongitude =
+    trueLongitude -
+    0.00569 -
+    0.00478 * Math.sin(degreesToRadians(omega));
+
+  const meanObliquity =
+    23 +
+    (26 +
+      (21.448 -
+        julianCentury *
+          (46.815 +
+            julianCentury * (0.00059 - julianCentury * 0.001813))) /
+        60) /
+      60;
+
+  const correctedObliquity =
+    meanObliquity +
+    0.00256 * Math.cos(degreesToRadians(omega));
+
+  const declination = Math.asin(
+    Math.sin(degreesToRadians(correctedObliquity)) *
+    Math.sin(degreesToRadians(apparentLongitude))
+  );
+
+  const y = Math.tan(degreesToRadians(correctedObliquity) / 2) ** 2;
+
+  const equationOfTime = 4 * radiansToDegrees(
+    y * Math.sin(2 * degreesToRadians(geometricMeanLongitude)) -
+    2 * eccentricity * Math.sin(anomalyRadians) +
+    4 * eccentricity * y *
+      Math.sin(anomalyRadians) *
+      Math.cos(2 * degreesToRadians(geometricMeanLongitude)) -
+    0.5 * y * y *
+      Math.sin(4 * degreesToRadians(geometricMeanLongitude)) -
+    1.25 * eccentricity * eccentricity *
+      Math.sin(2 * anomalyRadians)
+  );
+
+  const utcMinutes =
+    date.getUTCHours() * 60 +
+    date.getUTCMinutes() +
+    date.getUTCSeconds() / 60;
+
+  const trueSolarTime = normaliseDegrees(
+    (utcMinutes + equationOfTime + 4 * longitudeDegrees) / 4
+  ) * 4;
+
+  let hourAngle = trueSolarTime / 4 - 180;
+  if (hourAngle < -180) hourAngle += 360;
+
+  const latitudeRadians = degreesToRadians(latitudeDegrees);
+  const hourAngleRadians = degreesToRadians(hourAngle);
+
+const azimuth = radiansToDegrees(
+  Math.atan2(
+    Math.sin(hourAngleRadians),
+    Math.cos(hourAngleRadians) * Math.sin(latitudeRadians) -
+    Math.tan(declination) * Math.cos(latitudeRadians)
+  )
+) + 180;
+
+const altitude = radiansToDegrees(
+  Math.asin(
+    Math.sin(latitudeRadians) * Math.sin(declination) +
+    Math.cos(latitudeRadians) *
+    Math.cos(declination) *
+    Math.cos(hourAngleRadians)
+  )
+);
+
+return {
+  azimuth: normaliseDegrees(azimuth),
+  altitude: altitude, longitude: normaliseDegrees(apparentLongitude), declination: radiansToDegrees(declination)
+};
+}
+
+// Use the same simulated instant throughout the instrument.
+const MS_DAY=86400000, LIMIT_MIN=Date.UTC(2000,0,1), LIMIT_MAX=Date.UTC(2099,11,31,23,59,59);
+let live=true, rate=1, simBase=Date.now(), realBase=performance.now();
+function mkNow(){
+  if(live) return new Date();
+  const t=simBase+(performance.now()-realBase)*rate;
+  if(t<LIMIT_MIN||t>LIMIT_MAX){simBase=Math.max(LIMIT_MIN,Math.min(LIMIT_MAX,t));realBase=performance.now();rate=0;}
+  return new Date(Math.max(LIMIT_MIN,Math.min(LIMIT_MAX,t)));
+}
+const rhylFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const rhylClock = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const rhylHM = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const eventFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'});
+function rhylParts(d){return Object.fromEntries(rhylFmt.formatToParts(d).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}
+const evNames=['March equinox','June solstice','September equinox','December solstice'];
+// Meeus, Astronomical Algorithms ch. 27: JDE0 and 24 periodic terms.
+const seasonPoly=[
+ [2451623.80984,365242.37404,.05169,-.00411,-.00057],
+ [2451716.56767,365241.62603,.00325,.00888,-.00030],
+ [2451810.21715,365242.01767,-.11575,.00337,.00078],
+ [2451900.05952,365242.74049,-.06223,-.00823,.00032]
+];
+const terms=[[485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],[156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],[70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],[45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
+function deltaT(y){
+ if(y>=2017&&y<=2030)return 69.2;
+ if(y<2005){const t=y-2000;return 63.86+.3345*t-.060374*t*t+.0017275*t**3+.000651814*t**4+.00002373599*t**5;}
+ if(y<2050){const t=y-2000;return 62.92+.32217*t+.005589*t*t;}
+ return -20+32*((y-1820)/100)**2-.5628*(2150-y);
+}
+const eventCache=new Map();
+function eventsFor(y){
+ if(eventCache.has(y)) return eventCache.get(y);
+ const Y=(y-2000)/1000;
+ const cos=x=>Math.cos(x*Math.PI/180);
+ const ev=seasonPoly.map((p,i)=>{
+ const j=p.reduce((sum,n,k)=>sum+n*Y**k,0), T=(j-2451545)/36525, W=35999.373*T-2.47;
+ const S=terms.reduce((sum,[a,b,c])=>sum+a*cos(b+c*T),0);
+ const jde=j+.00001*S/(1+.0334*cos(W)+.0007*cos(2*W));
+ return {name:evNames[i],idx:i,date:new Date((jde-2440587.5)*MS_DAY-deltaT(y)*1000)};
+ });
+ eventCache.set(y,ev);return ev;
+}
+// Solve the upper limb sunrise/sunset crossings for the Rhyl civil date.
+const daylightCache=new Map();
+function dayInfo(mid){
+ if(daylightCache.has(mid))return daylightCache.get(mid);
+ function crossing(a,b,ascending){
+  for(let i=0;i<30;i++){const m=(a+b)/2,above=getSolarPosition(new Date(m),latitude,longitude).altitude>=-.833;if(above===ascending)b=m;else a=m;}
+  return (a+b)/2;
+ }
+ const rise=crossing(mid,mid+12*3600000,true),set=crossing(mid+12*3600000,mid+MS_DAY,false);
+ const result={rise:new Date(rise),set:new Date(set),length:(set-rise)/1000};
+ if(daylightCache.size>400)daylightCache.clear();daylightCache.set(mid,result);return result;
+}
+const el=id=>document.getElementById(id);
+const canvas=el('seasonRing'),ctx=canvas.getContext('2d');
+function drawSeason(longitude,glow){
+ ctx.setTransform(2,0,0,2,340,340);ctx.clearRect(-170,-170,340,340);
+ const theta=longitude*Math.PI/180-Math.PI; // 0° left, 90° top, 180° right, 270° bottom
+ const arcColors=['#91bca2','#e8c376','#df944d','#aabed5'];
+ ctx.lineWidth=3;
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.strokeStyle=arcColors[i];ctx.arc(0,0,145,-Math.PI+i*Math.PI/2,-Math.PI+(i+1)*Math.PI/2);ctx.stroke();}
+ for(let i=0;i<72;i++){let a=i*Math.PI/36;ctx.beginPath();ctx.strokeStyle=i%6===0?'#d5d5d5':'#9b9b9b';ctx.lineWidth=i%6===0?1.4:.7;ctx.moveTo(149*Math.cos(a),149*Math.sin(a));ctx.lineTo((i%6===0?155:152)*Math.cos(a),(i%6===0?155:152)*Math.sin(a));ctx.stroke();}
+ ctx.font='bold 10px Arial';ctx.fillStyle='#f3f3f3';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText('JUN',0,-162);ctx.fillText('SEP',161,0);ctx.fillText('DEC',0,162);ctx.fillText('MAR',-161,0);
+ // Labels on sides are rotated to stay inside the canvas boundary.
+ ctx.clearRect(154,-10,16,20);ctx.clearRect(-170,-10,16,20);
+ for(const [x,label,rot] of [[161,'SEP',Math.PI/2],[-161,'MAR',-Math.PI/2]]){ctx.save();ctx.translate(x,0);ctx.rotate(rot);ctx.fillText(label,0,0);ctx.restore();}
+ ctx.beginPath();ctx.fillStyle='#ffcc65';ctx.shadowColor='#ffbd3b';ctx.shadowBlur=glow?22:5;ctx.arc(145*Math.cos(theta),145*Math.sin(theta),glow?7:5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+}
+let lastEventKey='',lastDay=null,lastRate='';
+function hms(s){s=Math.round(Math.abs(s));return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s';}
+function updateSeason(now,sun){
+ const p=rhylParts(now),mid=Date.UTC(p.year,p.month-1,p.day),y=p.year;
+ const events=[...eventsFor(y-1),...eventsFor(y),...eventsFor(y+1)];
+ const next=events.find(e=>e.date>now)||events[events.length-1];
+ const prev=events.filter(e=>e.date<=now).pop()||events[0];
+ const nearest=events.reduce((a,b)=>Math.abs(b.date-now)<Math.abs(a.date-now)?b:a);
+ const delta=next.date-now, glow=Math.abs(nearest.date-now)<60000;
+ // Small phase correction aligns the low-order solar longitude exactly with
+ // the more accurate seasonal event solution at each quarter point.
+ const wrap=x=>((x+540)%360)-180;
+ const t=(now-prev.date)/(next.date-prev.date);
+ const a=wrap(prev.idx*90-getSolarPosition(prev.date,latitude,longitude).longitude);
+ const b=wrap(next.idx*90-getSolarPosition(next.date,latitude,longitude).longitude);
+ const dialLon=normaliseDegrees(sun.longitude+a+(b-a)*t);
+ drawSeason(dialLon,glow);
+ el('nextSeason').textContent=glow?nearest.name+' · NOW (approx.)':'Next: '+next.name+' in '+Math.floor(delta/MS_DAY)+'d '+Math.floor(delta%MS_DAY/3600000)+'h '+Math.floor(delta%3600000/60000)+'m';
+ el('solarDec').textContent=(sun.declination>=0?'+':'')+sun.declination.toFixed(7)+'°';
+ el('solarLong').textContent=dialLon.toFixed(5)+'°';
+ if(mid!==lastDay){const d=dayInfo(mid),yesterday=dayInfo(mid-MS_DAY),change=d.length-yesterday.length;
+ el('dayLength').textContent=hms(d.length);el('dayChange').textContent=(change>=0?'+':'−')+hms(change);el('riseTime').textContent=rhylHM.format(new Date(Math.round(+d.rise/60000)*60000));el('setTime').textContent=rhylHM.format(new Date(Math.round(+d.set/60000)*60000));lastDay=mid;}
+ const key=y+'-'+next.date.getTime();
+ if(key!==lastEventKey){el('seasonEvents').replaceChildren(...eventsFor(y).map(e=>{const row=document.createElement('div'),name=document.createElement('span'),time=document.createElement('time');name.textContent=e.name;time.textContent=eventFmt.format(new Date(Math.round(+e.date/60000)*60000));row.append(name,time);if(e.date.getTime()===next.date.getTime())row.className='upcoming';return row;}));
+ if(next.date.getFullYear()>y){const row=document.createElement('div');row.className='upcoming';row.textContent='Next year: '+eventFmt.format(new Date(Math.round(+next.date/60000)*60000));el('seasonEvents').append(row);}
+ lastEventKey=key;}
+ const label=live?'LIVE · Rhyl':rate===0?'PAUSED':(rate<0?'REVERSE ':'FORWARD ')+Math.abs(rate)+'×';
+ if(label!==lastRate){el('modeStatus').textContent=label;el('liveTime').classList.toggle('active',live);document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('active',!live&&Number(b.dataset.rate)===rate));lastRate=label;}
+}
+document.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{simBase=+mkNow();realBase=performance.now();live=false;rate=Number(b.dataset.rate);updateClock();}));
+el('liveTime').addEventListener('click',()=>{live=true;rate=1;updateClock();});
+el('jumpGo').addEventListener('click',()=>{const v=el('jumpUTC').value,t=Date.parse(v+'Z');if(!Number.isFinite(t)||t<LIMIT_MIN||t>LIMIT_MAX){el('jumpUTC').reportValidity();return;}simBase=t;realBase=performance.now();live=false;rate=0;updateClock();});
+el('jumpUTC').value=new Date().toISOString().slice(0,16);
+
+function updateClock() {
+      const now = mkNow();
+      const facePlate = document.getElementById("facePlate");
+      const tagline = document.getElementById("tagline");
+
+facePlate.style.transitionDuration=live?'20s':'0s';
+const daylight = getSolarPosition(now, latitude, longitude).altitude >= -0.833;
+if (daylight) {
+    facePlate.style.backgroundColor = "rgba(132, 132, 130, 0.72)";
+    tagline.style.color = "#333333";
+    tagline.style.textShadow = "0 1px 1px rgba(255,255,255,0.35)";
+} else {
+    facePlate.style.backgroundColor = "rgba(48, 48, 47, 0.70)";
+    tagline.style.color = "#f2f2f2";
+    tagline.style.textShadow = "0 0 4px rgba(255,255,255,0.65)";
+}
+const local = rhylParts(now);
+const weekday = now.toLocaleDateString("en-GB", {
+  weekday: "long", timeZone:"Europe/London"
+});
+
+const day = local.day;
+
+document.getElementById("dayDate").textContent =
+  `${weekday} ${day}`;
+      const clock = document.getElementById("clock");
+
+      clock.textContent = rhylClock.format(now);
+const seconds = local.second;
+const minutes = local.minute;
+const minuteDegrees = (minutes * 6) + (seconds * 0.1);
+const hours = local.hour % 12;
+
+const hourDegrees =
+    (hours * 30) +
+    (minutes * 0.5) +
+    (seconds / 120);
+
+
+    document.getElementById("minuteHand").style.transform =
+    "translateX(-50%) rotate(" + (minuteDegrees + compassCounterRotation()) + "deg)";
+    document.getElementById("hourHand").style.transform =
+    "translateX(-50%) rotate(" + (hourDegrees + compassCounterRotation()) + "deg)";const moon = document.getElementById("moon");
+const moonLight = document.getElementById("moonLight");
+
+/* Offline Moon position for Rhyl. */
+function getMoonPosition(date, latitudeDegrees, longitudeDegrees) {
+  const radians = Math.PI / 180;
+  const J1970 = 2440588;
+  const J2000 = 2451545;
+  const julianDate = date.getTime() / 86400000 - 0.5 + J1970;
+  const daysSinceJ2000 = julianDate - J2000;
+  const obliquity = 23.4397 * radians;
+  const meanLongitude = (218.316 + 13.176396 * daysSinceJ2000) * radians;
+  const meanAnomaly = (134.963 + 13.064993 * daysSinceJ2000) * radians;
+  const meanDistance = (93.272 + 13.229350 * daysSinceJ2000) * radians;
+  const eclipticLongitude = meanLongitude + 6.289 * radians * Math.sin(meanAnomaly);
+  const eclipticLatitude = 5.128 * radians * Math.sin(meanDistance);
+  const rightAscension = Math.atan2(
+    Math.sin(eclipticLongitude) * Math.cos(obliquity) -
+      Math.tan(eclipticLatitude) * Math.sin(obliquity),
+    Math.cos(eclipticLongitude)
+  );
+  const declination = Math.asin(
+    Math.sin(eclipticLatitude) * Math.cos(obliquity) +
+      Math.cos(eclipticLatitude) * Math.sin(obliquity) * Math.sin(eclipticLongitude)
+  );
+  const observerLatitude = latitudeDegrees * radians;
+  const westLongitude = -longitudeDegrees * radians;
+  const siderealTime = (280.16 + 360.9856235 * daysSinceJ2000) * radians - westLongitude;
+  const hourAngle = siderealTime - rightAscension;
+  const altitude = Math.asin(
+    Math.sin(observerLatitude) * Math.sin(declination) +
+      Math.cos(observerLatitude) * Math.cos(declination) * Math.cos(hourAngle)
+  );
+  const southBasedAzimuth = Math.atan2(
+    Math.sin(hourAngle),
+    Math.cos(hourAngle) * Math.sin(observerLatitude) -
+      Math.tan(declination) * Math.cos(observerLatitude)
+  );
+  const azimuthDegrees = ((southBasedAzimuth / radians + 180) % 360 + 360) % 360;
+  return { azimuth: azimuthDegrees, altitude: altitude / radians };
+}
+
+const moonPosition = getMoonPosition(now, 53.32, -3.49);
+const moonAzimuth = moonPosition.azimuth;
+const moonAltitude = moonPosition.altitude;
+/*
+  Use the clock disc as the whole sky dome.
+
+  Horizon sits near the rim.
+  As the Moon moves either upward or downward away from the horizon,
+  she travels inward across the disc.
+*/
+const moonHorizonRadius = 109;
+const moonZenithRadius = 26;
+const displayedMoonAltitude = Math.max(-90, Math.min(90, moonAltitude));
+const moonRadius = moonHorizonRadius -
+  (Math.abs(displayedMoonAltitude) / 90) *
+  (moonHorizonRadius - moonZenithRadius);
+const moonX = Math.sin(moonAzimuth * Math.PI / 180) * moonRadius;
+const moonY = -Math.cos(moonAzimuth * Math.PI / 180) * moonRadius;
+moon.style.transform =
+  `translate(calc(-50% + ${moonX}px), calc(-50% + ${moonY}px))`;
+if (moonAltitude < 0) {
+  moon.style.zIndex = "0";
+  moon.style.opacity = "0.55";
+  moon.style.filter = "blur(0.35px)";
+} else {
+  moon.style.zIndex = "10";
+  moon.style.opacity = "1";
+  moon.style.filter = "none";
+}
+
+/* Basic offline Moon phase. */
+const knownNewMoon = new Date("2024-01-11T11:57:00Z");
+const moonCycleDays = 29.530588853;
+const daysSinceNewMoon = (now - knownNewMoon) / (1000 * 60 * 60 * 24);
+const moonPhase = ((daysSinceNewMoon / moonCycleDays) % 1 + 1) % 1;
+const phaseAngle = moonPhase * 2 * Math.PI;
+const illumination = (1 - Math.cos(phaseAngle)) / 2;
+const waxing = moonPhase < 0.5;
+const lightWidth = Math.max(0.04, illumination);
+moonLight.style.transform = `scaleX(${lightWidth})`;
+moonLight.style.transformOrigin = waxing ? "right center" : "left center";
+
+clock.style.color = "#dddddd";const sun = document.getElementById("sun");
+
+/*
+  Real solar azimuth for Rhyl.
+  Azimuth is measured clockwise from true north:
+  north = 0°, east = 90°, south = 180°, west = 270°.
+*/
+const sunPosition =
+  getSolarPosition(now, latitude, longitude);
+
+const sunAngle = sunPosition.azimuth;
+const sunAltitude = sunPosition.altitude;
+
+/*
+  Use the same sky-dome logic for the Sun.
+
+  Horizon sits near the rim.
+  As the Sun rises or sinks away from the horizon,
+  it moves inward across the face.
+*/
+const displayAltitude =
+  Math.max(-90, Math.min(90, sunAltitude));
+
+const sunHorizonRadius = 119;
+const sunZenithRadius = 24;
+
+const sunRadius =
+  sunHorizonRadius -
+  (Math.abs(displayAltitude) / 90) *
+  (sunHorizonRadius - sunZenithRadius);
+
+const sunX =
+  Math.sin(degreesToRadians(sunAngle)) * sunRadius;
+
+const sunY =
+  -Math.cos(degreesToRadians(sunAngle)) * sunRadius;
+
+sun.style.transform =
+  `translate(calc(-50% + ${sunX}px), calc(-50% + ${sunY}px))`;
+
+if (sunAltitude < 0) {
+  /*
+    The face plate already darkens the hidden Sun.
+    Keep the Sun itself fairly strong so it remains traceable.
+  */
+  sun.style.zIndex = "0";
+  sun.style.opacity = "0.95";
+  sun.style.filter = "brightness(1.35)";
+  sun.style.boxShadow = "0 0 4px rgba(255,215,0,0.9)";
+} else {
+  sun.style.zIndex = "9";
+  sun.style.opacity = "1";
+  sun.style.filter = "none";
+  sun.style.boxShadow = "none";
+}
+  updateSeason(now, sunPosition);
+  }
+
+    setInterval(updateClock, 200);
+    updateClock();
+    function animateSecondHand() {
+  const now = mkNow();
+
+  const seconds =
+    now.getSeconds() +
+    now.getMilliseconds() / 1000;
+
+  const secondDegrees = seconds * 6;
+
+  document.getElementById("secondHand").style.transform =
+    "translateX(-50%) rotate(" + (secondDegrees + compassCounterRotation()) + "deg)";
+
+  requestAnimationFrame(animateSecondHand);
+}
+
+animateSecondHand();
+</script>
+
+
+</body>
+</html>
+
