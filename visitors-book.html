@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#282828">
+<title>Visitors' Book · Established Ødøur</title>
+<style>
+:root{color-scheme:dark;--bg:#282828;--panel:#373737;--edge:#565656;--ink:#f5f1e9;--muted:#c5c2bc;--accent:#ffc04d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:790px;margin:auto;padding:24px 16px 56px}a{color:var(--accent)}header{border-bottom:1px solid var(--edge);padding:12px 0 28px;margin-bottom:22px}.brand{font-weight:800;letter-spacing:.09em;font-size:.78rem;color:var(--accent);text-decoration:none}h1{font-size:clamp(2.1rem,7vw,3.5rem);line-height:1.06;margin:20px 0 10px;letter-spacing:-.04em}h2{font-size:1.25rem;margin:0 0 12px}p{margin:8px 0 14px;color:var(--muted)}.panel{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:20px;margin-bottom:22px}label{display:block;font-weight:650;margin:0 0 6px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#222;border:1px solid #777;border-radius:6px;color:var(--ink);padding:11px;min-height:46px}textarea{resize:vertical;min-height:135px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.fields>div:first-child{grid-column:1/-1}.small{font-size:.86rem;color:var(--muted)}.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.between h2{margin:0}button{border:none;background:var(--accent);color:#252525;border-radius:6px;padding:11px 18px;font-weight:800;min-height:46px;cursor:pointer}button.secondary{background:transparent;border:1px solid #888;color:var(--ink)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.status{min-height:1.6em;color:var(--muted);font-size:.91rem}.status.error{color:#ffb2a2}.status.success{color:#c4edac}.comment{border-top:1px solid var(--edge);padding:17px 0 8px}.comment:first-child{margin-top:16px}.comment strong{overflow-wrap:anywhere}.comment p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.category{font-weight:bold;font-size:.8rem;color:var(--accent)}.stars{color:var(--accent);white-space:nowrap}.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}.back{display:inline-block;margin-top:20px}.notice{border-left:3px solid var(--accent);padding-left:12px} [hidden]{display:none!important}@media(max-width:430px){.panel{padding:15px}.fields{grid-template-columns:1fr}main{padding-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="index.html">ESTABLISHED ØDØUR</a><h1>Visitors' Book</h1><p>Praise, grievances &amp; suggestions.</p></header>
+<section class="panel" aria-labelledby="form-heading">
+<h2 id="form-heading">Leave a message</h2>
+<p>Tell us what you think of the Dickinson empire. No account required.</p>
+<form id="guest-form">
+<div class="fields">
+<div><label for="visitor">Name or nickname <span class="small">(optional)</span></label><input id="visitor" maxlength="40" autocomplete="off" placeholder="Anonymous"></div>
+<div><label for="kind">Type of message</label><select id="kind"><option value="Comment">Comment</option><option value="Review">Review</option><option value="Suggestion">Suggestion</option><option value="Bug report">Bug report</option></select></div>
+<div><label for="rating">Rating <span class="small">(optional)</span></label><select id="rating"><option value="">No rating</option><option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option><option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option></select></div>
+</div>
+<label for="message">Your message</label>
+<textarea id="message" minlength="3" maxlength="1200" required placeholder="What did you like? What could we improve?"></textarea>
+<div class="between"><span class="small">Approved messages will be public. Please don't include personal details.</span><span class="small" id="count">0 / 1200</span></div>
+<div class="trap" aria-hidden="true"><label for="website">Leave this field blank</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<p class="small">All messages are reviewed before publication.</p>
+<button id="send" type="submit" disabled>Submit message</button>
+<div id="form-status" class="status" role="status" aria-live="polite"></div>
+</form>
+</section>
+<section class="panel" aria-labelledby="comments-title">
+<div class="between"><h2 id="comments-title">Visitor comments</h2><button class="secondary" type="button" id="refresh" disabled>Refresh</button></div>
+<p id="list-status" role="status" aria-live="polite"></p>
+<div id="comments"></div><button class="secondary" id="more" hidden type="button">Load more</button>
+</section>
+<a class="back" href="index.html">← Back to Established Ødøur</a>
+</main>
+<script>
+'use strict';
+// SETUP: replace the two values below with your own Supabase project URL
+// and PUBLIC publishable key (sb_publishable_...). NEVER use a secret/service_role key.
+const PROJECT_URL = 'https://aciefvvqvngyytsxutax.supabase.co';
+const PUBLIC_KEY = 'sb_publishable_NFvCsaptBrJyB9SnlMkDzw__-POztT4';
+const $ = id => document.getElementById(id);
+const form = $('guest-form'), send = $('send'), refresh=$('refresh'), more=$('more');
+const comments=$('comments'), listStatus=$('list-status'), formStatus=$('form-status');
+let origin = '';
+try { const u=new URL(PROJECT_URL); if(u.protocol==='https:' && !u.username && !u.password && /^([a-z0-9-]+\.)?supabase\.co$/i.test(u.hostname)) origin=u.origin; } catch {}
+const ready=Boolean(origin && PUBLIC_KEY.startsWith('sb_publishable_'));
+const pageSize=20;
+let offset=0, loading=false, submitting=false, lastSent=0;
+const allowedKinds=['Comment','Review','Suggestion','Bug report'];
+function status(el,message,type=''){el.textContent=message;el.className=el===formStatus?'status '+type:'';}
+async function request(path, options={}){
+  const controller=new AbortController(), timed=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(origin+'/rest/v1/'+path,{...options,signal:controller.signal,
+      headers:{apikey:PUBLIC_KEY,...(options.headers||{})}});
+    if(!response.ok) throw Error('Request failed ('+response.status+')');
+    return response;
+  } finally {clearTimeout(timed);}
+}
+function node(tag, value, className){const n=document.createElement(tag);n.textContent=value;if(className)n.className=className;return n;}
+function renderComment(c){
+  const article=document.createElement('article');article.className='comment';
+  const meta=document.createElement('div');meta.className='between';
+  const name=node('strong',c.visitor);
+  const date=new Date(c.created_at);
+  meta.append(name,node('span',Number.isNaN(date.getTime())?'':date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'small'));
+  const details=document.createElement('div');details.className='between';
+  details.append(node('span',c.kind,'category'));
+  if(Number.isInteger(c.rating)&&c.rating>=1&&c.rating<=5){const stars=node('span','★'.repeat(c.rating)+'☆'.repeat(5-c.rating),'stars');stars.setAttribute('aria-label',c.rating+' out of 5 stars');details.append(stars);}
+  article.append(meta,details,node('p',c.message));comments.append(article);
+}
+async function load(reset=true){
+  if(!ready||loading)return;
+  loading=true;refresh.disabled=true;more.disabled=true;
+  status(listStatus,'Loading visitor comments…');
+  const start=reset?0:offset;
+  try{
+    const res=await request('odour_guestbook?select=visitor,kind,rating,message,created_at&approved=eq.true&order=created_at.desc,id.desc&limit='+pageSize+'&offset='+start);
+    const data=await res.json();
+    if(!Array.isArray(data))throw Error('Invalid response');
+    if(reset)comments.replaceChildren();
+    data.forEach(renderComment);offset=start+data.length;
+    more.hidden=data.length<pageSize;
+    status(listStatus,offset?'':'Be the first to leave a message!');
+  }catch(e){status(listStatus,'Comments could not be loaded. Please try Refresh.');}
+  finally{loading=false;refresh.disabled=false;more.disabled=false;}
+}
+$('message').addEventListener('input',()=>$('count').textContent=$('message').value.length+' / 1200');
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!ready||submitting)return;
+  if(Date.now()-lastSent<30000){status(formStatus,'Please wait 30 seconds between messages.','error');return;}
+  if($('website').value){status(formStatus,'Submission blocked.','error');return;}
+  const visitor=$('visitor').value.trim()||'Anonymous';
+  const kind=$('kind').value, message=$('message').value.trim();
+  const rating=$('rating').value===''?null:Number($('rating').value);
+  if(visitor.length>40||message.length<3||message.length>1200||!allowedKinds.includes(kind)||(rating!==null&&(!Number.isInteger(rating)||rating<1||rating>5))){
+    status(formStatus,'Please check the fields and enter at least three characters.','error');return;
+  }
+  submitting=true;send.disabled=true;status(formStatus,'Sending…');
+  try{
+    await request('odour_guestbook',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({visitor,kind,rating,message})});
+    lastSent=Date.now();form.reset();$('count').textContent='0 / 1200';
+    status(formStatus,'Thank you! Your message has been received and is awaiting approval.','success');
+  }catch(e){status(formStatus,'Could not confirm delivery. Your message is still here; please try again later.','error');}
+  finally{submitting=false;send.disabled=false;}
+});
+refresh.addEventListener('click',()=>load(true));more.addEventListener('click',()=>load(false));
+if(ready){send.disabled=false;refresh.disabled=false;load()}else{
+  status(formStatus,'The Visitors’ Book is not connected yet. Submissions are disabled.');status(listStatus,'Awaiting database connection.');
+}
+</script>
+</body>
+</html>
